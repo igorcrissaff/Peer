@@ -1,6 +1,6 @@
 # Peer
 
-[![CI](https://github.com/igorcrissaff/StackPilot/actions/workflows/ci.yml/badge.svg)](https://github.com/igorcrissaff/StackPilot/actions/workflows/ci.yml)
+[![CI](https://github.com/igorcrissaff/Peer/actions/workflows/ci.yml/badge.svg)](https://github.com/igorcrissaff/Peer/actions/workflows/ci.yml)
 
 Painel de controle leve para servidores domésticos (homelab) em Python, com foco em gerenciar containers, stacks e imagens Docker.
 
