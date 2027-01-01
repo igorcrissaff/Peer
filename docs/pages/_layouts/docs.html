@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% if page.title %}{{ page.title }} — {{ site.title }}{% else %}{{ site.title }}{% endif %}</title>
+  <meta name="description" content="{{ page.description | default: site.description }}" />
+  <link rel="icon" type="image/png" href="{{ '/peer-favicon.png' | relative_url }}" />
+  <link rel="apple-touch-icon" href="{{ '/peer-icon.png' | relative_url }}" />
+  <meta name="theme-color" content="#141733" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ '/assets/css/docs.css' | relative_url }}" />
+</head>
+<body>
+  <div class="docs-shell">
+    {% include sidebar.html %}
+
+    <div class="docs-main-col">
+      {% include topbar.html %}
+
+      <main class="docs-content-wrap">
+        <article class="docs-article-card">
+          <header class="doc-header">
+            {% if page.category %}
+            <span class="doc-category">{{ page.category }}</span>
+            {% endif %}
+            <h1 class="doc-title">{{ page.title }}</h1>
+            {% if page.description %}
+            <p class="doc-lead">{{ page.description }}</p>
+            {% endif %}
+          </header>
+
+          <div id="docProse" class="doc-prose">
+            {{ content }}
+          </div>
+
+          {% assign flat_items = "" | split: "" %}
+          {% for group in site.data.navigation.groups %}
+            {% for item in group.items %}
+              {% assign flat_items = flat_items | push: item %}
+            {% endfor %}
+          {% endfor %}
+
+          {% assign prev_item = nil %}
+          {% assign next_item = nil %}
+          {% for item in flat_items %}
+            {% if item.url == page.url %}
+              {% assign prev_idx = forloop.index0 | minus: 1 %}
+              {% assign next_idx = forloop.index0 | plus: 1 %}
+              {% if prev_idx >= 0 %}
+                {% assign prev_item = flat_items[prev_idx] %}
+              {% endif %}
+              {% if next_idx < flat_items.size %}
+                {% assign next_item = flat_items[next_idx] %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+
+          {% if prev_item or next_item %}
+          <nav class="doc-pagination" aria-label="Navegação entre páginas">
+            {% if prev_item %}
+            <a href="{{ prev_item.url | relative_url }}" class="doc-page-link">
+              <span class="doc-page-link-label">← Anterior</span>
+              <span class="doc-page-link-title">{{ prev_item.title }}</span>
+            </a>
+            {% endif %}
+            {% if next_item %}
+            <a href="{{ next_item.url | relative_url }}" class="doc-page-link next">
+              <span class="doc-page-link-label">Próximo →</span>
+              <span class="doc-page-link-title">{{ next_item.title }}</span>
+            </a>
+            {% endif %}
+          </nav>
+          {% endif %}
+        </article>
+
+        <aside id="docsToc" class="docs-toc" aria-label="Nesta página" hidden>
+          <p class="docs-toc-title">Nesta página</p>
+          <ul id="docsTocList" class="docs-toc-list"></ul>
+        </aside>
+      </main>
+
+      <footer class="docs-footer">
+        <span>Peer — Mosaic Sistemas e Soluções</span>
+        <div style="display:flex;gap:16px;">
+          <a href="{{ '/' | relative_url }}">Início</a>
+          <a href="https://github.com/{{ site.repository }}" target="_blank" rel="noopener noreferrer">Repositório</a>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var sidebar = document.getElementById('docsSidebar');
+      var backdrop = document.getElementById('sidebarBackdrop');
+      var openBtn = document.getElementById('openSidebarBtn');
+      var closeBtn = document.getElementById('closeSidebarBtn');
+
+      function openSidebar() {
+        sidebar.classList.add('is-open');
+        backdrop.classList.add('is-open');
+      }
+      function closeSidebar() {
+        sidebar.classList.remove('is-open');
+        backdrop.classList.remove('is-open');
+      }
+      if (openBtn) openBtn.addEventListener('click', openSidebar);
+      if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
+      if (backdrop) backdrop.addEventListener('click', closeSidebar);
+
+      var prose = document.getElementById('docProse');
+      if (!prose) return;
+
+      // Wrap tables for horizontal scroll on mobile
+      prose.querySelectorAll('table').forEach(function (table) {
+        var wrap = document.createElement('div');
+        wrap.className = 'table-wrap';
+        table.parentNode.insertBefore(wrap, table);
+        wrap.appendChild(table);
+      });
+
+      // Copy button for code blocks
+      prose.querySelectorAll('pre').forEach(function (pre) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'copy-code-btn';
+        btn.textContent = 'Copiar';
+        btn.addEventListener('click', function () {
+          var code = pre.querySelector('code');
+          var text = code ? code.innerText : pre.innerText;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              btn.textContent = 'Copiado!';
+              setTimeout(function () { btn.textContent = 'Copiar'; }, 1600);
+            });
+          }
+        });
+        pre.appendChild(btn);
+      });
+
+      // Build right-hand TOC from h2 and h3
+      var tocAside = document.getElementById('docsToc');
+      var tocList = document.getElementById('docsTocList');
+      var headings = prose.querySelectorAll('h2, h3');
+      if (tocAside && tocList && headings.length > 1) {
+        headings.forEach(function (h, i) {
+          if (!h.id) {
+            h.id = 'sec-' + i;
+          }
+          var li = document.createElement('li');
+          var a = document.createElement('a');
+          a.href = '#' + h.id;
+          a.textContent = h.textContent;
+          if (h.tagName === 'H3') a.className = 'is-h3';
+          li.appendChild(a);
+          tocList.appendChild(li);
+        });
+        tocAside.hidden = false;
+      }
+    })();
+  </script>
+</body>
+</html>

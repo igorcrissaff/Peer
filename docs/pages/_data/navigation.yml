@@ -1,0 +1,33 @@
+groups:
+  - title: Início
+    items:
+      - title: Visão Geral
+        url: /docs/visao-geral/
+        icon: grid
+      - title: Instalação & Uso
+        url: /docs/instalacao/
+        icon: rocket
+
+  - title: Guias
+    items:
+      - title: Deploy em WSL2
+        url: /docs/deploy-wsl/
+        icon: terminal
+      - title: Segurança & Perfis
+        url: /docs/seguranca/
+        icon: shield
+
+  - title: Referência
+    items:
+      - title: Tecnologias & Versões
+        url: /docs/tecnologias/
+        icon: cpu
+      - title: Decisões Técnicas
+        url: /docs/decisoes-tecnicas/
+        icon: layers
+
+  - title: Projeto
+    items:
+      - title: Planos Futuros
+        url: /docs/planos-futuros/
+        icon: map
